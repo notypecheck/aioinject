@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 import collections
 import itertools
+import threading
 import typing
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from types import TracebackType
 from typing import Any, Final, Literal, TypeAlias
 
@@ -279,12 +282,16 @@ class Container(_BaseContainer):
         extensions: Sequence[Extension] = (),
         default_extensions: Sequence[Extension] = DEFAULT_EXTENSIONS,
         scopes: type[BaseScope] = Scope,
+        lock_factory: Callable[
+            [], AbstractAsyncContextManager[object]
+        ] = asyncio.Lock,
     ) -> None:
         super().__init__(
             extensions=extensions,
             default_extensions=default_extensions,
             scopes=scopes,
         )
+        self._lock_factory = lock_factory
         self._root: Context | None = None
         _run_on_init_extensions(self)
 
@@ -300,6 +307,7 @@ class Container(_BaseContainer):
                 scope=next_scope(self.scopes, None),
                 context={},
                 container=self,
+                lock_factory=self._lock_factory,
             )
         return self._root
 
@@ -333,12 +341,16 @@ class SyncContainer(_BaseContainer):
         extensions: Sequence[Extension] = (),
         default_extensions: Sequence[Extension] = DEFAULT_EXTENSIONS,
         scopes: type[BaseScope] = Scope,
+        lock_factory: Callable[
+            [], AbstractContextManager[object]
+        ] = threading.Lock,
     ) -> None:
         super().__init__(
             extensions=extensions,
             default_extensions=default_extensions,
             scopes=scopes,
         )
+        self._lock_factory = lock_factory
         self._root: SyncContext | None = None
         _run_on_init_extensions(self)
 
@@ -365,6 +377,7 @@ class SyncContainer(_BaseContainer):
                 scope=next_scope(self.scopes, None),
                 context={},
                 container=self,
+                lock_factory=self._lock_factory,
             )
         return self._root
 

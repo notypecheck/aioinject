@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 import contextlib
 import dataclasses
-import threading
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from types import TracebackType
@@ -38,13 +36,14 @@ class Context:
         scope: BaseScope,
         context: ExecutionContext,
         container: Container,
+        lock_factory: Callable[[], AbstractAsyncContextManager[object]],
         cache: dict[type[object], object] | None = None,
-        lock_factory: Callable[
-            [], AbstractAsyncContextManager[object]
-        ] = asyncio.Lock,
     ) -> None:
         self.scope: Final = scope
         self.container: Final = container
+        self._lock_factory: Callable[
+            [], AbstractAsyncContextManager[object]
+        ] = lock_factory
 
         self._context = context.copy()
         self._context[scope] = self
@@ -53,8 +52,20 @@ class Context:
             cache if cache is not None else {}
         )
         self.cache[type(self)] = self
-        self.exit_stack = contextlib.AsyncExitStack()
-        self.lock = lock_factory()
+        self._exit_stack: contextlib.AsyncExitStack | None = None
+        self._lock: AbstractAsyncContextManager[object] | None = None
+
+    @property
+    def exit_stack(self) -> contextlib.AsyncExitStack:
+        if self._exit_stack is None:
+            self._exit_stack = contextlib.AsyncExitStack()
+        return self._exit_stack
+
+    @property
+    def lock(self) -> AbstractAsyncContextManager[object]:
+        if self._lock is None:
+            self._lock = self._lock_factory()
+        return self._lock
 
     async def __aenter__(self) -> Self:
         return self
@@ -65,7 +76,8 @@ class Context:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        await self.exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+        if self._exit_stack is not None:
+            await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
 
     async def resolve(self, /, type_: type[T]) -> T:
         return await self.container.registry.compile(type_, is_async=True)(
@@ -82,6 +94,7 @@ class Context:
             scope=next_scope(self.container.scopes, self.scope),
             container=self.container,
             cache=context,
+            lock_factory=self._lock_factory,
         )
 
     def add_context(
@@ -98,13 +111,14 @@ class SyncContext:
         scope: BaseScope,
         context: ExecutionContext,
         container: SyncContainer,
+        lock_factory: Callable[[], AbstractContextManager[object]],
         cache: dict[type[object], object] | None = None,
-        lock_factory: Callable[
-            [], AbstractContextManager[object]
-        ] = threading.Lock,
     ) -> None:
         self.scope: Final = scope
         self.container: Final = container
+        self._lock_factory: Callable[[], AbstractContextManager[object]] = (
+            lock_factory
+        )
 
         self._context = context.copy()
         self._context[scope] = self
@@ -113,8 +127,20 @@ class SyncContext:
             cache if cache is not None else {}
         )
         self.cache[type(self)] = self
-        self.exit_stack = contextlib.ExitStack()
-        self.lock = lock_factory()
+        self._exit_stack: contextlib.ExitStack | None = None
+        self._lock: AbstractContextManager[object] | None = None
+
+    @property
+    def exit_stack(self) -> contextlib.ExitStack:
+        if self._exit_stack is None:
+            self._exit_stack = contextlib.ExitStack()
+        return self._exit_stack
+
+    @property
+    def lock(self) -> AbstractContextManager[object]:
+        if self._lock is None:
+            self._lock = self._lock_factory()
+        return self._lock
 
     def __enter__(self) -> Self:
         return self
@@ -125,7 +151,8 @@ class SyncContext:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        self.exit_stack.__exit__(exc_type, exc_val, exc_tb)
+        if self._exit_stack is not None:
+            self._exit_stack.__exit__(exc_type, exc_val, exc_tb)
 
     def resolve(self, /, type_: type[T]) -> T:
         return self.container.registry.compile(type_, is_async=False)(
@@ -142,6 +169,7 @@ class SyncContext:
             scope=next_scope(self.container.scopes, self.scope),
             container=self.container,
             cache=context,
+            lock_factory=self._lock_factory,
         )
 
     def add_context(
