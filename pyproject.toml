@@ -2,9 +2,9 @@
 name = "aioinject"
 version = "1.11.0"
 description = "Async dependency injection library"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
-    { name = "Doctor", email = "notypecheck@gmail.com" },
+    { name = "Noel", email = "notypecheck@gmail.com" },
     { name = "dexofan", email = "fadeddexofan@gmail.com" },
 ]
 readme = "README.md"
@@ -117,7 +117,7 @@ changelog_incremental = true
 line_length = 79
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 src = ["aioinject", "tests"]
 line-length = 79
 
@@ -190,7 +190,7 @@ ban-relative-imports = "all"
 
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 follow_imports = "normal"
 ignore_missing_imports = false

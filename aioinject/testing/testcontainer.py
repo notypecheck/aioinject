@@ -2,9 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from types import TracebackType
-from typing import TYPE_CHECKING, Any
-
-from typing_extensions import Self
+from typing import TYPE_CHECKING, Any, Self
 
 from aioinject.context import ProviderRecord
 from aioinject.extensions.providers import ProviderInfo

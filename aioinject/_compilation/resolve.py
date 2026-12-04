@@ -321,7 +321,7 @@ def resolve_dependencies(  # noqa: C901
             case FromContextNode():
                 pass
             case _:  # pragma: no cover
-                typing.assert_never(node)  # type: ignore[unreachable]
+                typing.assert_never(node)
 
 
 def create_graph(

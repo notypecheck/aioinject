@@ -1,7 +1,6 @@
 import contextlib
 from collections.abc import AsyncIterator
-
-from typing_extensions import Self
+from typing import Self
 
 
 class PropagatedError(Exception):

@@ -9,10 +9,11 @@ from typing import (
     Any,
     Final,
     Protocol,
+    Self,
     TypeVar,
 )
 
-from typing_extensions import Self, TypeIs, override
+from typing_extensions import TypeIs, override
 
 from aioinject._types import (
     _ASYNC_GENERATORS,

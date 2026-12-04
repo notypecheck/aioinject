@@ -223,7 +223,7 @@ def _compile_node(
         case FromContextNode():
             return _compile_from_context_node(node)
         case _:  # pragma: no cover
-            typing.assert_never(node)  # type: ignore[unreachable]
+            typing.assert_never(node)
 
 
 def compile_fn(  # noqa: C901
@@ -258,7 +258,7 @@ def compile_fn(  # noqa: C901
             case IterableNode():
                 pass
             case _:  # pragma: no cover
-                typing.assert_never(node)  # type: ignore[unreachable]
+                typing.assert_never(node)
 
     parts = []
 
@@ -270,7 +270,7 @@ def compile_fn(  # noqa: C901
             case IterableNode() | FromContextNode():
                 pass
             case _:  # pragma: no cover
-                typing.assert_never(node)  # type: ignore[unreachable]
+                typing.assert_never(node)
 
     for scope in used_scopes:
         indent = Indent(indent=1)

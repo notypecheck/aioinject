@@ -8,9 +8,7 @@ import typing
 from collections.abc import Callable, Sequence
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from types import TracebackType
-from typing import Any, Final, Literal, TypeAlias
-
-from typing_extensions import Self
+from typing import Any, Final, Literal, Self, TypeAlias
 
 from aioinject._compilation import (
     CompilationParams,
