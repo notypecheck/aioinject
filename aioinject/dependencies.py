@@ -70,7 +70,7 @@ def collect_parameters(
         )
 
     for name, hint in type_hints.items():
-        if name in ignored_keywords:
+        if name == "return" or name in ignored_keywords:
             continue
 
         dep_type, _ = unwrap_annotated(hint)

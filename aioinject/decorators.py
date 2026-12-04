@@ -80,13 +80,16 @@ def _find_inject_marker_in_annotated_args(
 def collect_dependencies(
     dependant: typing.Callable[..., object],
 ) -> typing.Iterable[Dependency[object]]:
-    with remove_annotation(dependant.__annotations__, "return"):
+    with remove_annotation(
+        getattr(dependant, "__annotations__", {}),
+        "return",
+    ):
         type_hints = typing.get_type_hints(dependant, include_extras=True)
 
     for name, hint in type_hints.items():
         dep_type, args = unwrap_annotated(hint)
         inject_marker = _find_inject_marker_in_annotated_args(args)
-        if inject_marker is None:
+        if name == "return" or inject_marker is None:
             continue
 
         yield Dependency(
