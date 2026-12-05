@@ -6,7 +6,7 @@ async def test_union() -> None:
     container.register(Object(42, interface=int | str))  # type: ignore[arg-type]
 
     async with container.context() as ctx:
-        assert await ctx.resolve(int | str) == 42  # type: ignore[arg-type]   # noqa: PLR2004
+        assert await ctx.resolve(int | str) == 42  # noqa: PLR2004
 
 
 async def test_union_generic_arg() -> None:

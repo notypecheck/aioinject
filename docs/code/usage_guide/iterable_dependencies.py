@@ -27,5 +27,5 @@ container.register(
 )
 
 with container, container.context() as context:
-    loggers = context.resolve(Sequence[Logger])  # type: ignore[type-abstract]
+    loggers = context.resolve(Sequence[Logger])
     print(loggers)  # [<FileLogger>, <DatabaseLogger>, <StreamLogger>]

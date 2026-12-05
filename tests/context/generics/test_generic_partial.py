@@ -55,14 +55,14 @@ async def test_should_handle_generics_2() -> None:
     container = Container()
     provider = Singleton(partial(get_type, ServiceA()))
     container.register(provider)
-    assert await container.root.resolve(type[ServiceA]) is ServiceA  # type: ignore[arg-type]
+    assert await container.root.resolve(type[ServiceA]) is ServiceA
 
 
 async def test_should_handle_generics_3() -> None:
     container = Container()
     provider = Singleton(partial(get_same, ServiceA))
     container.register(provider)
-    assert await container.root.resolve(type[ServiceA]) is ServiceA  # type: ignore[arg-type]
+    assert await container.root.resolve(type[ServiceA]) is ServiceA
 
 
 async def test_multi_generic() -> None:

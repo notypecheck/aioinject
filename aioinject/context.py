@@ -5,12 +5,14 @@ import dataclasses
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from types import TracebackType
-from typing import TYPE_CHECKING, Final, Generic, Self
+from typing import TYPE_CHECKING, Final, Generic, Self, cast
 
 from aioinject.scope import BaseScope, next_scope
 
 
 if TYPE_CHECKING:
+    from typing_extensions import TypeForm
+
     from aioinject import Container, Provider, SyncContainer
     from aioinject.extensions import ProviderExtension
     from aioinject.extensions.providers import ProviderInfo
@@ -77,8 +79,11 @@ class Context:
         if self._exit_stack is not None:
             await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
 
-    async def resolve(self, /, type_: type[T]) -> T:
-        return await self.container.registry.compile(type_, is_async=True)(
+    async def resolve(self, /, type_: TypeForm[T]) -> T:
+        return await self.container.registry.compile(
+            cast("type[T]", type_),
+            is_async=True,
+        )(
             self._context,
             self.scope,
         )
@@ -152,8 +157,11 @@ class SyncContext:
         if self._exit_stack is not None:
             self._exit_stack.__exit__(exc_type, exc_val, exc_tb)
 
-    def resolve(self, /, type_: type[T]) -> T:
-        return self.container.registry.compile(type_, is_async=False)(
+    def resolve(self, /, type_: TypeForm[T]) -> T:
+        return self.container.registry.compile(
+            cast("type[T]", type_),
+            is_async=False,
+        )(
             self._context,
             self.scope,
         )

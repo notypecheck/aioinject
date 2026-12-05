@@ -21,7 +21,7 @@ async def test_ok() -> None:
     container.register(Scoped(_B, interface=_Interface))
 
     async with container.context() as context:
-        result = list(await context.resolve(Iterable[_Interface]))  # type: ignore[type-abstract]
+        result = list(await context.resolve(Iterable[_Interface]))
         assert isinstance(result[0], _A)
         assert isinstance(result[1], _B)
 
