@@ -6,7 +6,7 @@ jobs:
     strategy:
       matrix:
         python-version:
-          - 3.12
+          - 3.15
         job:
           - mypy .
           - ruff format --check .
