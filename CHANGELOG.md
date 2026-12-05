@@ -1,3 +1,15 @@
+## 1.12.0 (2026-12-05)
+
+### Feat
+
+- defer exit stack and lock initialization, expose API to configure lock factory in Container and SyncContainer __init__
+
+### Fix
+
+- use TypeForm for Container.resolve parameter annotation
+- ignore return annotation when collecting dependencies
+- resolve generic interface dependencies to concrete implementation type
+
 ## 1.11.0 (2026-06-02)
 
 ### Feat
